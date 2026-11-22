@@ -40,6 +40,16 @@ fi
 printf 'resource container=%s image=%s owner=%s\n' "$container_id" "$(docker inspect -f '{{.Image}}' "$container_id")" "$smoke_owner"
 printf 'resource mounts=%s\n' "$(docker inspect -f '{{json .Mounts}}' "$container_id")"
 wait_for_health "$container" || fail 'health capacity fixture not ready'
+if [ -z "${HEALTH_CONFIG_ROOT:-}" ]; then
+  www_spares_ready() {
+    count=$(docker exec "$container" sh -c 'pgrep -f "^php-fpm: pool www *$" | wc -l') || return 1
+    [ "$count" -ge 5 ]
+  }
+  smoke_wait_until "$container" 10 'five regular FPM workers' www_spares_ready \
+    || fail 'regular pool did not maintain five workers'
+  docker exec "$container" grep -qx 'pm.min_spare_servers = 5' /etc/php85/php-fpm.d/www.conf \
+    || fail 'regular pool minimum spare configuration'
+fi
 docker exec "$container" sh -eu -c '
   printf "<?php echo json_encode([\"public\"=>getenv(\"RU_PUBLIC_URL\"),\"log\"=>getenv(\"RU_LOG_FILE\"),\"private\"=>getenv(\"RUTORRENT_TEST_PRIVATE_ENV\")]);\n" > /tmp/health-capacity-env.php
 '
