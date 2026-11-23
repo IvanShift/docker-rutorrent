@@ -5,7 +5,7 @@ Opinionated ruTorrent + rTorrent container image with a focus on controlled sour
 ## Features
 
 - Multi-arch image (`linux/amd64`, `linux/arm64`) built on Alpine Linux 3.24.4
-- PHP 8.5.12 or newer from the Alpine 8.5 packages, with the IvanShift/ruTorrent fork selected by `RUTORRENT_REF`, the rTorrent and libtorrent forks based on 0.16.28, Alpine-provided c-ares, and UnRAR 7.23 built from RARLab's `unrarsrc-7.2.7.tar.gz`
+- PHP 8.5.13 or newer from the Alpine 8.5 packages, with the IvanShift/ruTorrent fork selected by `RUTORRENT_REF`, the rTorrent and libtorrent forks based on 0.16.28, Alpine-provided c-ares, and UnRAR 7.23 built from RARLab's `unrarsrc-7.2.7.tar.gz`
 - rTorrent uses the tinyxml2 XML-RPC backend
 - MediaInfo/libmediainfo 26.10, built as local APKs against Alpine 3.24 with verified source checksums
 - curl/libcurl 8.23.0 from Alpine 3.24, keeping c-ares AsynchDNS, OpenSSL, nghttp2 HTTP/2 and Unix-socket support
@@ -146,7 +146,7 @@ curl and libcurl now come from Alpine 3.24, which provides 8.23.0 with c-ares As
 
 nginx now comes from Alpine 3.24, which provides stable 1.30.7 with the required security fixes and the same core modules and file layout. The former local nginx backport has been removed. The package constraint refuses versions older than 1.30.7 while allowing newer stable Alpine revisions.
 
-All PHP packages, including CLI and FPM, require at least 8.5.12-r0. This is the [security release fixing CVE-2026-109618 and CVE-2026-109619](https://www.php.net/archive/2026.php#2026-10-21-5). A stale mirror fails the build instead of supplying a vulnerable version; later 8.5 updates remain eligible. Existing containers need an updated image and recreation to receive the fix.
+PHP CLI, FPM and all installed extensions require at least 8.5.13-r0. The build fails if the mirror cannot supply that version or a later Alpine 8.5 update. To receive the security fixes, recreate the container from the updated image. [PHP 8.5.13 changelog](https://www.php.net/ChangeLog-8.php#8.5.13)
 
 FFmpeg is built locally from 9.0.2 for screenshots of local files. The profile retains software decoding, seeking, scaling with sample-aspect-ratio handling and JPEG/PNG output. Native VP8/VP9 decoders replace the optional libvpx backend; dav1d provides software AV1 and libjxl preserves JPEG-XL input. The old libvpx build is removed. Virtual lavfi input and a small set of audio encoders and filters remain for the media checks; SoX keeps its independent audio dependencies.
 
@@ -156,9 +156,9 @@ The `ffmpeg-builder` stage uses `packaging/ffmpeg`. Sources come from the `n${FF
 
 UnZip 6.0-r17 keeps all Alpine 6.0-r16 patches and adds the three official Debian fixes from [DSA-6440-1](https://www.debian.org/security/2026/dsa-6440). Alpine stable and edge still lack them. The recipe runs the upstream checks and ordinary stored, deflated, Unicode, nested-path and ZIP64 extraction checks. Its source and the original Alpine patches are fixed by checksums and immutable source URLs.
 
-libxml2 2.13.9-r3 keeps its existing library ABI and adds the reviewed upstream security fixes listed in its APKBUILD. This is a targeted backport, not a claim that every published advisory is resolved.
+The local libxml2 2.13.9-r3 keeps the ABI used by Alpine PHP. Alpine's package shares the version and includes CVE-2026-86144. The local build carries 15 additional fixes listed for `-r3` in its APKBUILD.
 
-libsndfile and cJSON come from the stable Alpine repositories as dependencies of SoX/PulseAudio and librist respectively. They use Alpine's versions and patch sets, with no local source builds or additional patches.
+SoX uses the libsndfile package from stable Alpine.
 
 FileBot uses Alpine's OpenJDK 21 headless JRE. `OPENJDK21_VERSION` is a minimum of 21.0.13.1_p2, Alpine's November 2026 security rebuild that follows 21.0.13.0.3 (the October 2026 security update and the upstream blocked-certificate fix for CVE-2026-91403), and a stale mirror cannot restore an older package. The image uses Alpine's system Java trust store and installs Java only with `FILEBOT=true`.
 

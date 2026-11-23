@@ -6,7 +6,7 @@ from pathlib import Path
 
 from dockerfile_parser import run_scripts, stages
 from php_runtime_contract import php_runtime_drift, runtime_php_version
-from shell_scan import commands, simple_command
+from shell_scan import commands, simple_command, tokens
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DOCKERFILE = """FROM alpine AS builder
@@ -26,19 +26,28 @@ class PhpRuntimeContractTests(unittest.TestCase):
         scripts = run_scripts(stages((REPO_ROOT / "Dockerfile").read_text())["runtime"])
         packages = set()
         for script in scripts:
-            for words in commands(script):
+            script_commands = list(commands(script))
+            for words in script_commands:
                 command = simple_command(words)
                 if command.name == "apk" and "add" in command.arguments:
                     arguments = command.arguments[command.arguments.index("add") + 1:]
-                    packages.update(word for word in arguments if word.startswith("php85"))
+                    php_packages = {word for word in arguments if word.startswith("php85")}
+                    if php_packages:
+                        self.assertEqual(script_commands[0], ["readonly", "php85_min_version=8.5.13-r0"])
+                        quoted = {token.text for token in tokens(script)
+                                  if token.expands and token.raw == f'"{token.text}"'}
+                        self.assertTrue(php_packages <= quoted,
+                                        "Every PHP constraint must expand as one shell argument")
+                        packages.update(php_packages)
         required = {"php85", "php85-fpm", "php85-bcmath", "php85-ctype", "php85-curl",
                     "php85-dom", "php85-fileinfo", "php85-mbstring", "php85-openssl",
                     "php85-pcntl", "php85-phar", "php85-posix", "php85-session",
                     "php85-simplexml", "php85-tokenizer", "php85-xml", "php85-zip"}
-        self.assertTrue({name + ">=8.5.12-r0" for name in required} <= packages,
+        floor = ">=${php85_min_version}"
+        self.assertTrue({name + floor for name in required} <= packages,
                         "CLI, FPM and every installed extension need the PHP security floor")
-        self.assertTrue(all(package.endswith(">=8.5.12-r0") for package in packages),
-                        "Every PHP package in apk add must carry the quoted security floor")
+        self.assertTrue(all(package.endswith(floor) for package in packages),
+                        "Every PHP package in apk add must carry the security floor")
 
     def tree(self, temp, dockerfile=DOCKERFILE):
         root = Path(temp)

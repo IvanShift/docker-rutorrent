@@ -519,7 +519,8 @@ ENV UID=991 \
 # Packages come before the build outputs, so a cached local build that changes only
 # native or application sources reuses these layers.
 RUN --mount=type=bind,from=local-apks,source=/,target=/local-apks \
-   apk upgrade --no-cache \
+   readonly php85_min_version=8.5.13-r0 \
+   && apk upgrade --no-cache \
    && apk add --no-cache --keys-dir /local-apks/keys \
    bash \
    ca-certificates \
@@ -534,24 +535,24 @@ RUN --mount=type=bind,from=local-apks,source=/,target=/local-apks \
    'nginx>=1.30.7-r0' \
    openssl \
    # --- Full PHP modules for ruTorrent & plugins ---
-   # 8.5.12 fixes CVE-2026-109618 and CVE-2026-109619 in CLI and FPM.
-   'php85>=8.5.12-r0' \
-   'php85-bcmath>=8.5.12-r0' \
-   'php85-ctype>=8.5.12-r0' \
-   'php85-curl>=8.5.12-r0' \
-   'php85-dom>=8.5.12-r0' \
-   'php85-fpm>=8.5.12-r0' \
-   'php85-fileinfo>=8.5.12-r0' \
-   'php85-mbstring>=8.5.12-r0' \
-   'php85-openssl>=8.5.12-r0' \
-   'php85-pcntl>=8.5.12-r0' \
-   'php85-phar>=8.5.12-r0' \
-   'php85-posix>=8.5.12-r0' \
-   'php85-session>=8.5.12-r0' \
-   'php85-simplexml>=8.5.12-r0' \
-   'php85-tokenizer>=8.5.12-r0' \
-   'php85-xml>=8.5.12-r0' \
-   'php85-zip>=8.5.12-r0' \
+   # Require the security release in CLI, FPM and all extensions.
+   "php85>=${php85_min_version}" \
+   "php85-bcmath>=${php85_min_version}" \
+   "php85-ctype>=${php85_min_version}" \
+   "php85-curl>=${php85_min_version}" \
+   "php85-dom>=${php85_min_version}" \
+   "php85-fpm>=${php85_min_version}" \
+   "php85-fileinfo>=${php85_min_version}" \
+   "php85-mbstring>=${php85_min_version}" \
+   "php85-openssl>=${php85_min_version}" \
+   "php85-pcntl>=${php85_min_version}" \
+   "php85-phar>=${php85_min_version}" \
+   "php85-posix>=${php85_min_version}" \
+   "php85-session>=${php85_min_version}" \
+   "php85-simplexml>=${php85_min_version}" \
+   "php85-tokenizer>=${php85_min_version}" \
+   "php85-xml>=${php85_min_version}" \
+   "php85-zip>=${php85_min_version}" \
    # --- End PHP modules ---
    shadow \
    su-exec \
