@@ -48,7 +48,7 @@ ARG OPENJDK21_VERSION=21.0.13.1_p2
 ARG LIBTORRENT_BRANCH=v0.16.28
 ARG LIBTORRENT_REPO=https://github.com/IvanShift/libtorrent.git
 ARG LIBTORRENT_REF=
-ARG LIBTORRENT_VERSION=d3078fd157b9b7285980bcd86a775e8448bf4095
+ARG LIBTORRENT_VERSION=c0c7ab51a17fff981888e38c72c8e50b5c8be1f6
 
 # The IvanShift rTorrent fork adds stop claims, shared native queues, the
 # erasedata re-add fence and time-budgeted start-up hashing. This label selects
@@ -56,14 +56,14 @@ ARG LIBTORRENT_VERSION=d3078fd157b9b7285980bcd86a775e8448bf4095
 ARG RTORRENT_BRANCH=v0.16.28
 ARG RTORRENT_REPO=https://github.com/IvanShift/rtorrent.git
 ARG RTORRENT_REF=
-ARG RTORRENT_VERSION=63ccc7bb23092f71d7fdbb54a27f501fdb686ece
+ARG RTORRENT_VERSION=f6ff7394d628087f800cbfde0ebae715e47ab87f
 
 # --- Final image options ---
 ARG FILEBOT=false
 ARG FILEBOT_VER=5.3.0
 ARG FILEBOT_SHA256=633d798a917607051b4f61be37b5ad923457050708c7e7eea99c09957583b575
 ARG RUTORRENT_REPO=https://github.com/IvanShift/ruTorrent.git
-ARG RUTORRENT_REF=eb04671661e979c1a1890dbe648c4e2bc32a24cd
+ARG RUTORRENT_REF=83a706d483abfd1cc0bfd7940fd3d19919c438dc
 # Mutable remote refs require an independent expected commit.
 ARG RUTORRENT_COMMIT_SHA=${RUTORRENT_REF}
 

@@ -61,7 +61,7 @@ CI publishes one run at a time across all commits and reuses four internal stagi
 | `FILEBOT_VER` | FileBot portable release tag | `5.3.0` |
 | `FILEBOT_SHA256` | Expected SHA256 of the FileBot portable archive | `633d798a917607051b4f61be37b5ad923457050708c7e7eea99c09957583b575` |
 | `RUTORRENT_REPO` | ruTorrent fork repository URL | `https://github.com/IvanShift/ruTorrent.git` |
-| `RUTORRENT_REF` | ruTorrent fork ref fetched and checked out detached | `eb04671661e979c1a1890dbe648c4e2bc32a24cd` |
+| `RUTORRENT_REF` | ruTorrent fork ref fetched and checked out detached | `83a706d483abfd1cc0bfd7940fd3d19919c438dc` |
 | `RUTORRENT_COMMIT_SHA` | Expected full commit; provide it separately for a mutable ref | `${RUTORRENT_REF}` |
 | `GEOIP2_REPO` | GeoIP2 plugin repository URL | `https://github.com/Micdu70/geoip2-rutorrent.git` |
 | `GEOIP2_REF` | GeoIP2 branch, tag, full ref, or commit | `cad8a11b47f02ff75358b7bd9c4137648f5fedd0` |
@@ -73,11 +73,11 @@ CI publishes one run at a time across all commits and reuses four internal stagi
 | `LIBTORRENT_BRANCH` | libtorrent compatibility/version label; does not select source | `v0.16.28` |
 | `LIBTORRENT_REPO` | libtorrent source repository URL | `https://github.com/IvanShift/libtorrent.git` |
 | `LIBTORRENT_REF` | Optional libtorrent ref; an empty value selects `LIBTORRENT_VERSION` | _(empty)_ |
-| `LIBTORRENT_VERSION` | Full SHA that the selected `LIBTORRENT_REF` must resolve to | `d3078fd157b9b7285980bcd86a775e8448bf4095` |
+| `LIBTORRENT_VERSION` | Full SHA that the selected `LIBTORRENT_REF` must resolve to | `c0c7ab51a17fff981888e38c72c8e50b5c8be1f6` |
 | `RTORRENT_BRANCH` | CI release label; `v0.9.8` also enables C++17, xmlrpc-c and the legacy runtime marker. Does not select source | `v0.16.28` |
 | `RTORRENT_REPO` | rTorrent source repository URL | `https://github.com/IvanShift/rtorrent.git` |
 | `RTORRENT_REF` | Optional rTorrent ref; an empty value selects `RTORRENT_VERSION` | _(empty)_ |
-| `RTORRENT_VERSION` | Full SHA that the selected `RTORRENT_REF` must resolve to | `63ccc7bb23092f71d7fdbb54a27f501fdb686ece` |
+| `RTORRENT_VERSION` | Full SHA that the selected `RTORRENT_REF` must resolve to | `f6ff7394d628087f800cbfde0ebae715e47ab87f` |
 | `STRICT_WERROR` | Treat selected warnings as errors during C++ builds | `true` |
 | `GEOIP2_COMMIT_SHA` | Explicit expected GeoIP2 commit; required when its ref is mutable | _(empty)_ |
 | `RATIOCOLOR_COMMIT_SHA` | Explicit expected RatioColor commit; required when its ref is mutable | _(empty)_ |
@@ -267,8 +267,8 @@ After a restart, the native rTorrent fork opens and quick-checks the session's d
 
 | Switch | Default | Effect |
 |--------|---------|--------|
-| `pieces.hash.slice_ms` | `100` | Time budget of one walk in milliseconds, clamped to `0..60000`; `0` walks the whole hashing view at once, as upstream rTorrent does |
-| `pieces.hash.slice_yield` | `0` | `0` runs the next walk in the same scheduler pass, so RPC gets no answer until the load ends; `1` runs it in the next pass, so RPC is answered between walks |
+| `pieces.hash.slice_ms` | `100` | Time budget of one walk in milliseconds, clamped to `0..60000`; `0` removes the walk budget |
+| `pieces.hash.slice_yield` | `0` | `0` runs the next walk in the same scheduler pass, so RPC gets no answer until the load ends; `1` runs it in the next pass, so RPC is answered between walks. With `slice_ms=0` and `slice_yield=1`, the daemon processes RPC interrupts between downloads in the same walk |
 | `pieces.hash.skip_unchanged_save` | `1` | After a passing quick check, skip the resume save when the bitfield and each file's completed count are as saved and every file has a real mtime |
 
 A download whose quick check passed in the walk that opened it keeps those files open when it starts. `system.files.advise_random.hashing.set=1`, with `system.files.advise_random` left at its default `0`, makes every start reopen its files by path, as upstream rTorrent does. It is libtorrent's own setting and does more: files opened for hashing are read without read-ahead, so full hash checks run slower, on spinning disks especially.
@@ -291,6 +291,8 @@ docker exec rutorrent sh -c "grep -a startup-load /tmp/rtorrent.log"
 
 A record from the fork's lab (421 downloads) reads `startup-load: slice_ms=100 slice_yield=0 skip_unchanged_save=1 downloads=421 slices=120 total_ms=36679 files_opened=15422 files_closed=11326`: the switch values of the first walk, the closed downloads the walks opened (failed opens included), the walks that opened at least one, the milliseconds from the first such walk to the record (0 when none opened one), and libtorrent's counts of files opened and closed since the daemon started.
 
+Current builds also report `session_ms` from the start of session enumeration to the first nonempty hashing walk. If the hashing view stays empty, the measurement ends when the deferred startup record is written. `longest_ms` measures the longest closed-download open attempt, including callbacks and failed attempts. `longest_files` is the file count sampled before that attempt. Both longest values are zero when there was no such attempt.
+
 ### Fork Changes
 
 The Docker build fetches the prepared ruTorrent fork by `RUTORRENT_REF` and checks its resolved commit against `RUTORRENT_COMMIT_SHA`. The default repository and exact source identity are listed in the build-argument table. It no longer copies `overrides/rutorrent` over the downloaded tree and no longer applies `sed` patches to ruTorrent files. Third-party plugins are fetched in independent source stages at exact default commits, then copied into the cleaned runtime tree without VCS metadata.
@@ -303,7 +305,7 @@ The selected fork bundles handlers for RuTracker, Kinozal, NNMClub, Toloka, tfil
 - NNMClub uses the current torrent's typed announce credentials for tracker scrape checks, then a guest topic/download fallback when needed. Replacement requires validated torrent bytes and a usable account credential; challenge and network failures remain visible retryable results.
 - Requests use the fork's configured browser User-Agent. Tracker availability and anti-bot behavior remain dependent on the live service.
 
-These describe the [pinned default checker source](https://github.com/IvanShift/ruTorrent/tree/eb04671661e979c1a1890dbe648c4e2bc32a24cd/plugins/rutracker_check); changing `RUTORRENT_REF` selects that revision's plugin behavior.
+These describe the [pinned default checker source](https://github.com/IvanShift/ruTorrent/tree/83a706d483abfd1cc0bfd7940fd3d19919c438dc/plugins/rutracker_check); changing `RUTORRENT_REF` selects that revision's plugin behavior.
 
 #### Build-Time Plugins
 
