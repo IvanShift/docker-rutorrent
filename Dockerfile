@@ -40,30 +40,30 @@ ARG LIBXML2_SHA512=62d4813860124c969f204aaf33b497105dbc32a6c5655f5a86168743660e1
 # version so a stale mirror cannot restore the older release.
 ARG OPENJDK21_VERSION=21.0.13.1_p2
 
-# The IvanShift libtorrent fork: upstream 0.16.28 with its tracker timeout and
+# The IvanShift libtorrent fork: upstream 0.16.29 with its tracker timeout and
 # IPv4-mapped IPv6 bind fixes, plus what the rTorrent fork's start-up hashing
 # calls (kept open files, an unchanged-progress check, last-use stamps). The
 # rTorrent pin builds only against this library: move both pins in one commit.
 # This label names the version, not the source.
-ARG LIBTORRENT_BRANCH=v0.16.28
+ARG LIBTORRENT_BRANCH=v0.16.29
 ARG LIBTORRENT_REPO=https://github.com/IvanShift/libtorrent.git
 ARG LIBTORRENT_REF=
-ARG LIBTORRENT_VERSION=c0c7ab51a17fff981888e38c72c8e50b5c8be1f6
+ARG LIBTORRENT_VERSION=338134b8c2b67034a9acd1dbfbe14c7c246c2211
 
 # The IvanShift rTorrent fork adds stop claims, shared native queues, the
 # erasedata re-add fence and time-budgeted start-up hashing. This label selects
 # compatibility mode, not source.
-ARG RTORRENT_BRANCH=v0.16.28
+ARG RTORRENT_BRANCH=v0.16.29
 ARG RTORRENT_REPO=https://github.com/IvanShift/rtorrent.git
 ARG RTORRENT_REF=
-ARG RTORRENT_VERSION=f6ff7394d628087f800cbfde0ebae715e47ab87f
+ARG RTORRENT_VERSION=aa8b254deec673b45b0bf1c064be83d42d7da03c
 
 # --- Final image options ---
 ARG FILEBOT=false
 ARG FILEBOT_VER=5.3.0
 ARG FILEBOT_SHA256=633d798a917607051b4f61be37b5ad923457050708c7e7eea99c09957583b575
 ARG RUTORRENT_REPO=https://github.com/IvanShift/ruTorrent.git
-ARG RUTORRENT_REF=83a706d483abfd1cc0bfd7940fd3d19919c438dc
+ARG RUTORRENT_REF=435834d4b5c3680b215e4729da388792267bf4ea
 # Mutable remote refs require an independent expected commit.
 ARG RUTORRENT_COMMIT_SHA=${RUTORRENT_REF}
 
@@ -74,8 +74,8 @@ ARG RATIOCOLOR_REPO=https://github.com/Micdu70/rutorrent-ratiocolor.git
 ARG RATIOCOLOR_REF=4aec1988be1e09b44799b71ed4a25751c695a6f2
 
 # --- GeoIP2 country database ---
-ARG GEOIP2_DB_VERSION=2026.11.22
-ARG GEOIP2_DB_SHA256=6e72827d6291f3a3b8e94679d707003f6eca43bb5aca88e88c4b50120b96abbc
+ARG GEOIP2_DB_VERSION=2026.11.28
+ARG GEOIP2_DB_SHA256=eefd4a6ae76396c05f9c377d4e9923ab8befd9f6491e23e5701d6ae7fbb6dbe2
 # Optional controlled mirror; the expected SHA256 remains mandatory.
 ARG GEOIP2_DB_URL=
 
