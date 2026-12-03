@@ -9,8 +9,8 @@ Opinionated ruTorrent + rTorrent container image with a focus on controlled sour
 - rTorrent uses the tinyxml2 XML-RPC backend
 - MediaInfo/libmediainfo 26.10, built as local APKs against Alpine 3.24 with verified source checksums
 - curl/libcurl 8.23.0 from Alpine 3.24, keeping c-ares AsynchDNS, OpenSSL, nghttp2 HTTP/2 and Unix-socket support
-- nginx 1.30.7 or newer from Alpine's stable package, with its standard modules and file layout
-- FFmpeg 9.0.2 with a CPU screenshots profile, software AV1 and JPEG-XL decoding, built as local APKs against Alpine 3.24 with matching split libraries and a verified source checksum
+- nginx 1.30.8 or newer from Alpine's stable package, with its standard modules and file layout
+- FFmpeg 9.0.3 with a CPU screenshots profile, software AV1 and JPEG-XL decoding, built as local APKs against Alpine 3.24 with matching split libraries and a verified source checksum
 - Non-root runtime (`UID` / `GID` configurable), healthcheck-ready, and persistent volumes
 - Automatic size-based rotation for nginx access, timing and error logs, the PHP-FPM error log and the ruTorrent `/tmp/errors.log`; an application log at any other path, rTorrent and FileBot logs require separate monitoring
 - Optional FileBot integration (portable 5.3.0) with OpenJDK 21 and matching locally built chromaprint
@@ -50,8 +50,8 @@ CI publishes one run at a time across all commits and reuses four internal stagi
 | `MEDIAINFO_SHA512` | Expected SHA512 of the MediaInfo CLI source archive | `6b0f7b2362ff15167139f4f678a14e0d1686c4bf60f86e0d8e5023c78866a909f3800f313e01cff0ec765fbf9276d78e388ed711cc5e1ac50b484a13da19f97b` |
 | `LIBMEDIAINFO_SHA512` | Expected SHA512 of the MediaInfo library source archive | `5b155195d92c098c05ea7e9bd5af884350186367297535a3d533a6657bb7a1f0a307d585a10e92caaca0a0d16815c90525b9bb9de9bfc373d44f89cad7ee8c6a` |
 | `CURL_VERSION` | Minimum Alpine curl and libcurl release | `8.23.0` |
-| `FFMPEG_VERSION` | FFmpeg release for the local CPU screenshots build and its split libraries | `9.0.2` |
-| `FFMPEG_SHA512` | Expected SHA512 of the `n${FFMPEG_VERSION}` tag archive from the official FFmpeg GitHub mirror | `21bf3fbcdfd2f41ea6edeab40433fecfe362b09ecaa177a652471b54f9357011b4f74dab18245ab1c26f1a473b94205490baecb42289afd2effd603cd0b22b59` |
+| `FFMPEG_VERSION` | FFmpeg release for the local CPU screenshots build and its split libraries | `9.0.3` |
+| `FFMPEG_SHA512` | Expected SHA512 of the `n${FFMPEG_VERSION}` tag archive from the official FFmpeg GitHub mirror | `a7d1ec2467b9bea8a4a76448748be0fdc268fa2ee5423e9d491d9d07b7b6fb9ac8f984f4f24437593adcd053dea61a9fb3c86e508a62b76681006e197ca46398` |
 | `CHROMAPRINT_VERSION` | FileBot fingerprint tools rebuilt against the local FFmpeg libraries | `1.6.2` |
 | `CHROMAPRINT_SHA512` | Expected SHA512 of the chromaprint source archive | `91d47ba733641065aa9aef30fe2825354bd76c07e74e3d8ac291b04b0d3dea31a7d80256736d0d8b627d596bae72dddc2252c8ec79931599571e989de9792a8d` |
 | `LIBXML2_VERSION` | ABI-compatible libxml2 source release with local security backports | `2.13.9` |
@@ -67,8 +67,8 @@ CI publishes one run at a time across all commits and reuses four internal stagi
 | `GEOIP2_REF` | GeoIP2 branch, tag, full ref, or commit | `cad8a11b47f02ff75358b7bd9c4137648f5fedd0` |
 | `RATIOCOLOR_REPO` | RatioColor plugin repository URL | `https://github.com/Micdu70/rutorrent-ratiocolor.git` |
 | `RATIOCOLOR_REF` | RatioColor branch, tag, full ref, or commit | `4aec1988be1e09b44799b71ed4a25751c695a6f2` |
-| `GEOIP2_DB_VERSION` | P3TERX GeoLite2 release containing `GeoLite2-Country.mmdb` | `2026.11.28` |
-| `GEOIP2_DB_SHA256` | Expected SHA256 of `GeoLite2-Country.mmdb` | `eefd4a6ae76396c05f9c377d4e9923ab8befd9f6491e23e5701d6ae7fbb6dbe2` |
+| `GEOIP2_DB_VERSION` | P3TERX GeoLite2 release containing `GeoLite2-Country.mmdb` | `2026.12.01` |
+| `GEOIP2_DB_SHA256` | Expected SHA256 of `GeoLite2-Country.mmdb` | `6d0ac0a7716a1c1487b9fe4a4aeae9069bc3c19ba9bdae73999cc5342f71c50f` |
 | `GEOIP2_DB_URL` | Optional controlled database mirror; SHA256 validation still applies | _(empty)_ |
 | `LIBTORRENT_BRANCH` | libtorrent compatibility/version label; does not select source | `v0.16.29` |
 | `LIBTORRENT_REPO` | libtorrent source repository URL | `https://github.com/IvanShift/libtorrent.git` |
@@ -144,11 +144,11 @@ MediaInfo is packaged locally because Alpine 3.24 provides the older 26.01 relea
 
 curl and libcurl now come from Alpine 3.24, which provides 8.23.0 with c-ares AsynchDNS, OpenSSL, nghttp2 HTTP/2 and Unix-socket support. The local curl backport has been removed. Both package constraints refuse releases older than `CURL_VERSION`; `php85-curl` and the native rTorrent binary continue using Alpine's `so:libcurl.so.4` provider.
 
-nginx now comes from Alpine 3.24, which provides stable 1.30.7 with the required security fixes and the same core modules and file layout. The former local nginx backport has been removed. The package constraint refuses versions older than 1.30.7 while allowing newer stable Alpine revisions.
+nginx now comes from Alpine 3.24, which provides stable 1.30.8 with the required security fixes and the same core modules and file layout. The former local nginx backport has been removed. The package constraint refuses versions older than 1.30.8 while allowing newer stable Alpine revisions.
 
 PHP CLI, FPM and all installed extensions require at least 8.5.13-r0. The build fails if the mirror cannot supply that version or a later Alpine 8.5 update. To receive the security fixes, recreate the container from the updated image. [PHP 8.5.13 changelog](https://www.php.net/ChangeLog-8.php#8.5.13)
 
-FFmpeg is built locally from 9.0.2 for screenshots of local files. The profile retains software decoding, seeking, scaling with sample-aspect-ratio handling and JPEG/PNG output. Native VP8/VP9 decoders replace the optional libvpx backend; dav1d provides software AV1 and libjxl preserves JPEG-XL input. The old libvpx build is removed. Virtual lavfi input and a small set of audio encoders and filters remain for the media checks; SoX keeps its independent audio dependencies.
+FFmpeg is built locally from 9.0.3 for screenshots of local files. The profile retains software decoding, seeking, scaling with sample-aspect-ratio handling and JPEG/PNG output. Native VP8/VP9 decoders replace the optional libvpx backend; dav1d provides software AV1 and libjxl preserves JPEG-XL input. The old libvpx build is removed. Virtual lavfi input and a small set of audio encoders and filters remain for the media checks; SoX keeps its independent audio dependencies.
 
 This profile narrows the FFmpeg command-line features available to custom plugins and operator scripts: external video encoders such as x264/x265/SVT-AV1/rav1e, hardware acceleration, physical capture/playback devices, subtitle/font rendering and network transports are disabled. Filters are limited to the software image/audio paths in the recipe. DASH/IMF and tracker-module audio through libopenmpt are also omitted. The explicitly selected libvpx VP9-alpha backend is unavailable; the application's automatic screenshot decoding remains supported. It is a screenshots build, rather than a general-purpose video transcoding tool.
 
@@ -156,7 +156,7 @@ The `ffmpeg-builder` stage uses `packaging/ffmpeg`. Sources come from the `n${FF
 
 UnZip 6.0-r17 keeps all Alpine 6.0-r16 patches and adds the three official Debian fixes from [DSA-6440-1](https://www.debian.org/security/2026/dsa-6440). Alpine stable and edge still lack them. The recipe runs the upstream checks and ordinary stored, deflated, Unicode, nested-path and ZIP64 extraction checks. Its source and the original Alpine patches are fixed by checksums and immutable source URLs.
 
-The local libxml2 2.13.9-r3 keeps the ABI used by Alpine PHP. Alpine's package shares the version and includes CVE-2026-86144. The local build carries 15 additional fixes listed for `-r3` in its APKBUILD.
+The local libxml2 2.13.9-r6 keeps the ABI used by Alpine PHP. It retains the local XML output bounds checks and incorporates Alpine's canonicalization and entity-copy fixes. [Alpine libxml2 APKBUILD](https://gitlab.alpinelinux.org/alpine/aports/-/blob/3.24-stable/main/libxml2/APKBUILD)
 
 SoX uses the libsndfile package from stable Alpine.
 

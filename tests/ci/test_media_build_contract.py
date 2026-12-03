@@ -9,11 +9,12 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
+FFMPEG_FIXTURE_VERSION = "99.12.3"
 
 
 class MediaBuildContract(unittest.TestCase):
     def recipe_environment(self):
-        return dict(os.environ, CARCH="x86_64", FFMPEG_VERSION="9.0.2",
+        return dict(os.environ, CARCH="x86_64", FFMPEG_VERSION=FFMPEG_FIXTURE_VERSION,
                     FFMPEG_SHA512="checked-by-abuild",
                     CHROMAPRINT_VERSION="1.6.2",
                     CHROMAPRINT_SHA512="checked-by-abuild", srcdir="/unused",
@@ -78,7 +79,7 @@ class MediaBuildContract(unittest.TestCase):
 
     def test_chromaprint_builds_fpcalc_against_the_selected_ffmpeg_abi(self):
         dependencies = self.recipe_dependencies("chromaprint")
-        self.assertIn("ffmpeg-dev=9.0.2-r0", dependencies)
+        self.assertIn(f"ffmpeg-dev={FFMPEG_FIXTURE_VERSION}-r0", dependencies)
         args = self.configure_arguments("chromaprint", "cmake")
         self.assertIn("-DBUILD_TOOLS=ON", args)
         self.assertIn("-DFFT_LIB=fftw3", args)

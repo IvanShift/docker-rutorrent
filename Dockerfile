@@ -27,8 +27,8 @@ ARG CURL_VERSION=8.23.0
 
 # FFmpeg serves local media decoding, screenshots and fingerprinting. Its lean
 # CPU profile retains dav1d/JPEG-XL without network, GPU or video encoder stacks.
-ARG FFMPEG_VERSION=9.0.2
-ARG FFMPEG_SHA512=21bf3fbcdfd2f41ea6edeab40433fecfe362b09ecaa177a652471b54f9357011b4f74dab18245ab1c26f1a473b94205490baecb42289afd2effd603cd0b22b59
+ARG FFMPEG_VERSION=9.0.3
+ARG FFMPEG_SHA512=a7d1ec2467b9bea8a4a76448748be0fdc268fa2ee5423e9d491d9d07b7b6fb9ac8f984f4f24437593adcd053dea61a9fb3c86e508a62b76681006e197ca46398
 # fpcalc must be rebuilt for the matching FFmpeg library majors (FileBot only).
 ARG CHROMAPRINT_VERSION=1.6.2
 ARG CHROMAPRINT_SHA512=91d47ba733641065aa9aef30fe2825354bd76c07e74e3d8ac291b04b0d3dea31a7d80256736d0d8b627d596bae72dddc2252c8ec79931599571e989de9792a8d
@@ -74,8 +74,8 @@ ARG RATIOCOLOR_REPO=https://github.com/Micdu70/rutorrent-ratiocolor.git
 ARG RATIOCOLOR_REF=4aec1988be1e09b44799b71ed4a25751c695a6f2
 
 # --- GeoIP2 country database ---
-ARG GEOIP2_DB_VERSION=2026.11.28
-ARG GEOIP2_DB_SHA256=eefd4a6ae76396c05f9c377d4e9923ab8befd9f6491e23e5701d6ae7fbb6dbe2
+ARG GEOIP2_DB_VERSION=2026.12.01
+ARG GEOIP2_DB_SHA256=6d0ac0a7716a1c1487b9fe4a4aeae9069bc3c19ba9bdae73999cc5342f71c50f
 # Optional controlled mirror; the expected SHA256 remains mandatory.
 ARG GEOIP2_DB_URL=
 
@@ -425,7 +425,7 @@ COPY packaging/libxml2/ /src/libxml2/
 WORKDIR /src/libxml2
 RUN apk update \
    && abuild -F -r \
-   && cp /packages/src/*/libxml2-${LIBXML2_VERSION}-r3.apk /out/
+   && cp /packages/src/*/libxml2-${LIBXML2_VERSION}-r*.apk /out/
 
 # =========================== Local-media FFmpeg APKs =================================
 # Build the selected CPU profile against stable Alpine. Keep the CLI and all seven
@@ -527,12 +527,12 @@ RUN --mount=type=bind,from=local-apks,source=/,target=/local-apks \
    "curl>=${CURL_VERSION}-r0" \
    libcrypto3 \
    "libcurl>=${CURL_VERSION}-r0" \
-   /local-apks/libxml2-${LIBXML2_VERSION}-r3.apk \
+   /local-apks/libxml2-${LIBXML2_VERSION}-r*.apk \
    libgcc \
    libncursesw \
    libstdc++ \
    # Alpine now ships the fixed stable nginx; refuse older mirrors.
-   'nginx>=1.30.7-r0' \
+   'nginx>=1.30.8-r0' \
    openssl \
    # --- Full PHP modules for ruTorrent & plugins ---
    # Require the security release in CLI, FPM and all extensions.

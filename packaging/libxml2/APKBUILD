@@ -1,12 +1,12 @@
 # ABI-preserving security backport of Alpine v3.24 main/libxml2 2.13.9-r2.
-# Keep libxml2.so.2 for the packaged PHP and FFmpeg consumers; 2.14+ uses .so.16.
+# Keep libxml2.so.2 for the packaged PHP consumers; 2.14+ uses .so.16.
 # Drop this backport once Alpine ships the same fixes. Patch provenance is recorded
 # in each patch and README.md. The Alpine feature set and upstream suite are kept.
 # Contributor: Carlo Landmeter <clandmeter@alpinelinux.org>
 # Maintainer: Carlo Landmeter <clandmeter@alpinelinux.org>
 pkgname=libxml2
 pkgver="${LIBXML2_VERSION:?Set LIBXML2_VERSION}"
-pkgrel=3
+pkgrel=6
 pkgdesc="XML parsing library, version 2"
 url="https://gitlab.gnome.org/GNOME/libxml2"
 arch="all"
@@ -43,6 +43,9 @@ source="https://download.gnome.org/sources/libxml2/${pkgver%.*}/libxml2-$pkgver.
 	old-05-shell-whitespace.patch
 	old-06-xmlcatalog-shell-bounds.patch
 	old-07-python-attribute-reference.patch
+	c14n-double-free-in-xmlC14NFixupBaseAttr.patch
+	c14n-type-confusion-in-xmlC14NProcessAttrsAxis.patch
+	xmlCopyEntity-copy-children.patch
 	"
 
 # secfixes:
@@ -163,6 +166,7 @@ utils() {
 	amove usr/bin
 }
 
+# The three final patches come from Alpine v3.24 libxml2 2.13.9-r5.
 sha512sums="
 ${LIBXML2_SHA512:?Set LIBXML2_SHA512}  libxml2-$pkgver.tar.xz
 dfe32a4aa826203d14f612a38767df200064663033f9905d1bacf82a38f3589781f8ecac8d2e26e8c5c52ecc5bee78a31dc0b61e09e766f32a7960bb800f3f63  CVE-2026-6732.patch
@@ -183,4 +187,7 @@ d526438e159f8fb94e8a2e5658adafcd9ea2cc850c80ca268c8082f0e651975342c59ae63de32d75
 bb96ef0e42404f1a4154d0b9d0e4fca2d89becbd45736fe519550fa90c3e568b1c7da75ac95547e88dd3cbd183bf5dfc9c49bc88d8c916572ec2fc38848b1e55  old-05-shell-whitespace.patch
 096d4144354857de3f6e59b5c7c320a422ff3cdab242daaf801416edea45be4e26f3112174acec79270753420d1d39e7bd780aa923bd2c72a8a7d83682eb7e02  old-06-xmlcatalog-shell-bounds.patch
 0d5b6afdce3f5a288a68cb4ece90fa72d53aefc8cd8ccf21790fe0ce56ade434c944aa487dfb4b04a87ea546afaaaebc14d64f46fe7276d3e37c5f594d34906e  old-07-python-attribute-reference.patch
+e0464499128f3a96f86a916401e6bcaf6acb5835d96334234265b079835e422d1060f54c4217b22d5abe5f7676c1e46f572d2e91a2df9f184871846afe872270  c14n-double-free-in-xmlC14NFixupBaseAttr.patch
+b0ec246d62fdddcc7210013226e4de9610358c0ab6e57a0951b61839ba66e5dd0f4cab4bed39a0a9e49ce18fe7b659670b88eac88061e1b4f2cc36dab4e20de2  c14n-type-confusion-in-xmlC14NProcessAttrsAxis.patch
+e75ceff260d8a3748559f872f70e252a28b0c2a38dd63a952202cfddb2c54c3f91e1d45d348cf72a993c06260f13938728e6dd346319c2eb04fd934ce3b0dea8  xmlCopyEntity-copy-children.patch
 "
