@@ -23,7 +23,7 @@ The local Codex skill for this repository is `.codex/skills/docker-rutorrent/SKI
 | Сборка образа, тесты `tests/ci`, `tests/shell`, `tests/update-config`, `tests/smoke`, сборка legacy, ручной осмотр контейнера, CI в `.github/workflows/` (concurrency, публикация), smoke-контейнеры, общие инструменты гейтов и native-деревьев; перед созданием образов, контейнеров, томов, веток и worktree (учёт ресурсов задачи) и перед уборкой; раздача агентов и параллельная работа | [docs/agents/rules/checks.md](docs/agents/rules/checks.md) |
 | `rootfs/`, startup и миграции `/config` (`update-config`), `UID`/`GID`, `HTTP_AUTH`, native actors и `build-docker-helpers.sh`, FPM-пулы и `/healthz`, s6, watchdog, logrotate, `gen-http-passwd`, очередь FileBot, загрузка через iframe | [docs/agents/rules/domain-runtime.md](docs/agents/rules/domain-runtime.md) |
 | Ревью коммита, ветки, слияния, раунда исправлений или PR в этом репозитории; бриф ревьюеров и исполнителей; самопроверка автора | [docs/agents/rules/review.md](docs/agents/rules/review.md) |
-| Правила, общие с другими торрент-проектами: ревью и бриф ревьюеров (общий порядок ревью, skill `torrent-review`); самопроверка автора перед отчётом исполнителя; кампания исправлений, разрешённая владельцем («Owner's Remediation Workflow (2026-10-07)»); перед созданием контейнеров, томов, веток и worktree и перед уборкой (раздел «Уборка ресурсов задачи») | [~/.agents/rules/family-torrent.md](/home/dev/.agents/rules/family-torrent.md) |
+| Правила, общие с другими торрент-проектами: ревью и бриф ревьюеров (общий порядок ревью, skill `torrent-review`); самопроверка автора перед отчётом исполнителя; правка абзаца «Owner's Remediation Workflow (2026-10-07)», у которого в этом ядре намеренная копия; перед созданием контейнеров, томов, веток и worktree и перед уборкой (раздел «Уборка ресурсов задачи») | [~/.agents/rules/family-torrent.md](/home/dev/.agents/rules/family-torrent.md) |
 
 ## Режимы работы
 
@@ -36,7 +36,7 @@ The local Codex skill for this repository is `.codex/skills/docker-rutorrent/SKI
 
 ### Owner's Remediation Workflow (2026-10-07)
 
-Порядок работы — `~/.agents/rules/family-torrent.md`, раздел «Кампания исправлений владельца».
+During an authorized fix campaign, fix small related defects as they are found. Record larger findings in the task's single findings ledger and resolve them before final acceptance. Check for existing owners/helpers and remove confirmed scoped duplication instead of adding parallel implementations. Verify each behavior change while fixing it, then run the integrated gates on the frozen candidate. When the owner requests one commit, aggregate the approved changes into one commit per affected repository. Update local agent guidance when the workflow changes; keep ignored instructions and task reports local. If the owner updates the bug lists during execution, reread those lists and include the new findings before freezing the final candidate. This does not authorize push or deploy.
 
 Учёт ресурсов при создании, их уборка и параллельная работа агентов — [docs/agents/rules/checks.md](docs/agents/rules/checks.md), «Clean Up Task Resources» и «Run Independent Work In Parallel».
 
