@@ -5,7 +5,7 @@ description: Use when changing or reviewing /home/dev/Documents/my_projects/dock
 
 # docker-rutorrent
 
-Read the repository's `AGENTS.md` before changing anything. It holds the rules for dependency updates, the runtime model (build modes, exit codes 64 and 78, `conf-dist`), the test entry points, commit scope and parallel work. This skill only adds the boundary check and a lint recipe.
+Read the repository's `AGENTS.md` and its area references in `docs/agents/rules/` (index in `AGENTS.md`) before changing anything. They hold the rules for dependency updates, the runtime model (build modes, exit codes 64 and 78, `conf-dist`), the test entry points, commit scope and parallel work. This skill only adds the boundary check and a lint recipe.
 
 ## Boundary
 
@@ -36,7 +36,7 @@ The old `overrides/rutorrent/` overlay has been removed. Do not recreate it for 
 For final uncommitted-source integration, use verified named-context exports through
 the production multistage builder and keep a narrow source-fetch-only override.
 Replay the packaged app/native/helpers directly; earlier overlays and O2 lab
-binaries do not establish final O3/LTO image behavior. Read AGENTS.md "Reviewed
+binaries do not establish final O3/LTO image behavior. Read `docs/agents/rules/domain-runtime.md` "Reviewed
 Native Actors and Image Evidence" and "Service and HTTP Contracts" when changing
 actor admission, ownership, supervisors, watchdog, FPM health or public URLs.
 These sections preserve the selected service UID, fixed executable paths, private
