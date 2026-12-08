@@ -1,8 +1,8 @@
 # libxml2 security backport
 
-This package starts from Alpine v3.24 `main/libxml2` 2.13.9-r2 and applies the official upstream fixes missing from that package. Keep `libxml2.so.2`: PHP 8.5 and FFmpeg in Alpine v3.24 link to it. libxml2 2.14 changed the SONAME to `libxml2.so.16`, and 2.15 also removed the built-in HTTP client and LZMA support. Replacing the library with 2.15.4 would require a coordinated consumer rebuild and feature review.
+This package starts from Alpine v3.24 `main/libxml2` 2.13.9-r2 and applies the official upstream fixes missing from that package. Keep `libxml2.so.2`: PHP 8.5 and FFmpeg in Alpine v3.25 link to it. libxml2 2.14 changed the SONAME to `libxml2.so.16`, and 2.15 also removed the built-in HTTP client and LZMA support. Replacing the library with 2.15.4 would require a coordinated consumer rebuild and feature review.
 
-The source archive retains Alpine's SHA512. Every patch has its own checksum in `APKBUILD`. The original Alpine feature flags, split packages and `make runtests` check are retained. Only the runtime `libxml2` APK is needed in the final image. Remove the local backport when Alpine publishes a package containing these fixes.
+The source archive retains Alpine's SHA512. Every patch has its own checksum in `APKBUILD`. The original Alpine feature flags, split packages and `make runtests` check are retained. Only the runtime `libxml2` APK is needed in the final image. Alpine v3.25 `main/libxml2` 2.13.9-r5 already carries the `CVE-2026-86137` through `CVE-2026-86144` patches (checked 2026-12-08), so the condition to remove this local backport is met for those fixes; the removal is deferred to a separate reviewed change that compares the remaining local patches with Alpine's.
 
 The `CVE-2026-86137` through `CVE-2026-86144` patches come from the [upstream 2.15.4 changes](https://github.com/GNOME/libxml2/compare/v2.15.3...v2.15.4). The existing Alpine `CVE-2026-6732` fix and its official regression are preserved. The 86141 patch corrects an allocation-failure path introduced by 86137 and must accompany it.
 

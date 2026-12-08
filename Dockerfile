@@ -4,8 +4,8 @@
 # Centralize all version pins and feature toggles here.
 
 # --- Alpine base ---
-ARG ALPINE_VERSION=3.24.4
-ARG ALPINE_DIGEST=sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+ARG ALPINE_VERSION=3.25.0
+ARG ALPINE_DIGEST=sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 # --- Component versions ---
 ARG MKTORRENT_VERSION=v1.1
@@ -63,7 +63,7 @@ ARG FILEBOT=false
 ARG FILEBOT_VER=5.3.0
 ARG FILEBOT_SHA256=633d798a917607051b4f61be37b5ad923457050708c7e7eea99c09957583b575
 ARG RUTORRENT_REPO=https://github.com/IvanShift/ruTorrent.git
-ARG RUTORRENT_REF=bc1e611e96d9608152801e4d6272a8b15d9f450e
+ARG RUTORRENT_REF=bf6617913128fe5eb4cdf017aaae60d1601b7437
 # Mutable remote refs require an independent expected commit.
 ARG RUTORRENT_COMMIT_SHA=${RUTORRENT_REF}
 
@@ -74,8 +74,8 @@ ARG RATIOCOLOR_REPO=https://github.com/Micdu70/rutorrent-ratiocolor.git
 ARG RATIOCOLOR_REF=4aec1988be1e09b44799b71ed4a25751c695a6f2
 
 # --- GeoIP2 country database ---
-ARG GEOIP2_DB_VERSION=2026.12.01
-ARG GEOIP2_DB_SHA256=6d0ac0a7716a1c1487b9fe4a4aeae9069bc3c19ba9bdae73999cc5342f71c50f
+ARG GEOIP2_DB_VERSION=2026.12.07
+ARG GEOIP2_DB_SHA256=d03d599838f0f3c6e10f0784882a63c990b0b78f57f5d1fbafb421f5a92908ec
 # Optional controlled mirror; the expected SHA256 remains mandatory.
 ARG GEOIP2_DB_URL=
 
@@ -381,7 +381,7 @@ ENV REPODEST=/packages
 
 RUN apk add --no-cache abuild build-base \
    && abuild-keygen -a -n \
-   && cp /root/.abuild/*.pub /etc/apk/keys/ \
+   && cp /root/.config/abuild/*.pub /etc/apk/keys/ \
    && mkdir -p /out/keys \
    && cp /etc/apk/keys/*.pub /out/keys/
 

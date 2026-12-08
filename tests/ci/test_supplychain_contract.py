@@ -70,9 +70,9 @@ class SupplyChainContract(unittest.TestCase):
     def test_every_alpine_stage_and_frontend_use_reviewed_multiarch_index(self):
         dockerfile = (ROOT / "Dockerfile").read_text()
         headers = [stage.header for stage in dockerfile_stages(dockerfile).values()]
-        # Verified against Docker Hub on 2026-11-15, including amd64 and arm64.
-        self.assertIn("ARG ALPINE_VERSION=3.24.4\n", dockerfile)
-        self.assertIn("ARG ALPINE_DIGEST=sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\n", dockerfile)
+        # Verified against Docker Hub on 2026-12-07, including amd64 and arm64.
+        self.assertIn("ARG ALPINE_VERSION=3.25.0\n", dockerfile)
+        self.assertIn("ARG ALPINE_DIGEST=sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc\n", dockerfile)
         alpine = [header for header in headers if "alpine:" in header]
         self.assertGreaterEqual(len(alpine), 6)
         for header in alpine:
