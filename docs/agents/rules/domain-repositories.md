@@ -14,7 +14,7 @@
 | `.tmp/upstream/` | Extracted upstream ruTorrent source, if present, for reference/diffing only |
 | `tests/` | CI test entry points and smoke scenarios (`tests/ci`, `tests/shell`, `tests/update-config`, `tests/smoke`) |
 | `scripts/` | CI helpers, such as the ruTorrent check gate `verify_rutorrent_checks.py` |
-| `packaging/` | APKBUILDs for local packages (MediaInfo, screenshots FFmpeg, UnZip, libxml2, FileBot-only chromaprint), each built in its `*-builder` stage on the shared `apk-builder` signing key. libsndfile uses the stable Alpine package. |
+| `packaging/` | APKBUILDs for local packages (screenshots FFmpeg, UnZip, libxml2, FileBot-only chromaprint), each built in its `*-builder` stage on the shared `apk-builder` signing key. libsndfile uses the stable Alpine package. |
 | `certs/` | Validated Let's Encrypt certificate used only when Alpine needs the compatibility chain |
 
 ## Architecture Notes

@@ -7,7 +7,7 @@ Opinionated ruTorrent + rTorrent container image with a focus on controlled sour
 - Multi-arch image (`linux/amd64`, `linux/arm64`) built on Alpine Linux 3.25.0
 - PHP 8.5.13 or newer from the Alpine 8.5 packages, with the IvanShift/ruTorrent fork selected by `RUTORRENT_REF`, the rTorrent and libtorrent forks based on 0.16.29, Alpine-provided c-ares, and UnRAR 7.23 built from RARLab's `unrarsrc-7.2.7.tar.gz`
 - rTorrent uses the tinyxml2 XML-RPC backend
-- MediaInfo/libmediainfo 26.10, built as local APKs against Alpine 3.25 with verified source checksums
+- MediaInfo/libmediainfo from Alpine 3.25 community
 - curl/libcurl 8.23.0 from Alpine 3.25, keeping c-ares AsynchDNS, OpenSSL, nghttp2 HTTP/2 and Unix-socket support
 - nginx 1.30.8 or newer from Alpine's stable package, with its standard modules and file layout
 - FFmpeg 9.0.3 with a CPU screenshots profile, software AV1 and JPEG-XL decoding, built as local APKs against Alpine 3.25 with matching split libraries and a verified source checksum
@@ -46,9 +46,6 @@ CI publishes one run at a time across all commits and reuses four internal stagi
 | `DUMP_TORRENT_COMMIT` | Expected resolved commit for `DUMP_TORRENT_VERSION` | `ddf988d3099637c93dc0247854ca711c0a2a0289` |
 | `UNRAR_VERSION` | Suffix used in RARLab's `unrarsrc-${UNRAR_VERSION}.tar.gz` filename; `7.2.7` contains UnRAR 7.23 sources | `7.2.7` |
 | `UNRAR_SHA256` | Expected SHA256 of the UnRAR source archive | `01d903a7dcf413cb2925696d7796e48e38d471f79bfe7ef3ad2aebf6c12dbefd` |
-| `MEDIAINFO_VERSION` | MediaInfo CLI and library release used for the local APK backport | `26.10` |
-| `MEDIAINFO_SHA512` | Expected SHA512 of the MediaInfo CLI source archive | `6b0f7b2362ff15167139f4f678a14e0d1686c4bf60f86e0d8e5023c78866a909f3800f313e01cff0ec765fbf9276d78e388ed711cc5e1ac50b484a13da19f97b` |
-| `LIBMEDIAINFO_SHA512` | Expected SHA512 of the MediaInfo library source archive | `5b155195d92c098c05ea7e9bd5af884350186367297535a3d533a6657bb7a1f0a307d585a10e92caaca0a0d16815c90525b9bb9de9bfc373d44f89cad7ee8c6a` |
 | `CURL_VERSION` | Minimum Alpine curl and libcurl release | `8.23.0` |
 | `FFMPEG_VERSION` | FFmpeg release for the local CPU screenshots build and its split libraries | `9.0.3` |
 | `FFMPEG_SHA512` | Expected SHA512 of the `n${FFMPEG_VERSION}` tag archive from the official FFmpeg GitHub mirror | `a7d1ec2467b9bea8a4a76448748be0fdc268fa2ee5423e9d491d9d07b7b6fb9ac8f984f4f24437593adcd053dea61a9fb3c86e508a62b76681006e197ca46398` |
@@ -61,7 +58,7 @@ CI publishes one run at a time across all commits and reuses four internal stagi
 | `FILEBOT_VER` | FileBot portable release tag | `5.3.0` |
 | `FILEBOT_SHA256` | Expected SHA256 of the FileBot portable archive | `633d798a917607051b4f61be37b5ad923457050708c7e7eea99c09957583b575` |
 | `RUTORRENT_REPO` | ruTorrent fork repository URL | `https://github.com/IvanShift/ruTorrent.git` |
-| `RUTORRENT_REF` | ruTorrent fork ref fetched and checked out detached | `bf6617913128fe5eb4cdf017aaae60d1601b7437` |
+| `RUTORRENT_REF` | ruTorrent fork ref fetched and checked out detached | `99932928a2fbb241b2d9ff7363cd3e287b67a44f` |
 | `RUTORRENT_COMMIT_SHA` | Expected full commit; provide it separately for a mutable ref | `${RUTORRENT_REF}` |
 | `GEOIP2_REPO` | GeoIP2 plugin repository URL | `https://github.com/Micdu70/geoip2-rutorrent.git` |
 | `GEOIP2_REF` | GeoIP2 branch, tag, full ref, or commit | `cad8a11b47f02ff75358b7bd9c4137648f5fedd0` |
@@ -73,7 +70,7 @@ CI publishes one run at a time across all commits and reuses four internal stagi
 | `LIBTORRENT_BRANCH` | libtorrent compatibility/version label; does not select source | `v0.16.29` |
 | `LIBTORRENT_REPO` | libtorrent source repository URL | `https://github.com/IvanShift/libtorrent.git` |
 | `LIBTORRENT_REF` | Optional libtorrent ref; an empty value selects `LIBTORRENT_VERSION` | _(empty)_ |
-| `LIBTORRENT_VERSION` | Full SHA that the selected `LIBTORRENT_REF` must resolve to | `338134b8c2b67034a9acd1dbfbe14c7c246c2211` |
+| `LIBTORRENT_VERSION` | Full SHA that the selected `LIBTORRENT_REF` must resolve to | `bd214957a1b8e8baf2bda7ef936a34bfdce3b179` |
 | `RTORRENT_BRANCH` | CI release label; `v0.9.8` also enables C++17, xmlrpc-c and the legacy runtime marker. Does not select source | `v0.16.29` |
 | `RTORRENT_REPO` | rTorrent source repository URL | `https://github.com/IvanShift/rtorrent.git` |
 | `RTORRENT_REF` | Optional rTorrent ref; an empty value selects `RTORRENT_VERSION` | _(empty)_ |
@@ -140,7 +137,7 @@ The build validates source identities rather than trusting names alone: the rTor
 
 For reproducible source inputs, use exact commits and matching checksums. The `GEOIP2_COMMIT_SHA` and `RATIOCOLOR_COMMIT_SHA` arguments provide independent expected source identities for mutable refs; the build rejects mutable refs without a full expected SHA. Docker cache does not detect when a remote branch or tag moves, so rebuild the corresponding `geoip2-source` or `ratiocolor-source` stage without cache when deliberately using a mutable ref. These protections do not guarantee byte-identical images: the package repositories (including `apk upgrade`) and builder environment can change over time. The Alpine image index and Dockerfile frontend are pinned by verified digests. Change `ALPINE_VERSION` and `ALPINE_DIGEST` together for another base; mirror APK inputs when full image reproducibility is required.
 
-MediaInfo is still packaged locally, pinned to 26.10 with verified source checksums; Alpine 3.25 provides the same 26.10 release (`mediainfo` 26.10-r0, `libmediainfo` 26.10-r1), so the local packages no longer supply a newer version. The `mediainfo-builder` stage uses the recipes in `packaging/libmediainfo` and `packaging/mediainfo`, verifies both upstream source archives, and builds matching CLI/library APKs for the target architecture. The final image installs these APKs through `apk`, so their files and shared-library dependencies remain managed by the package manager. Its remaining dependencies come from the stable Alpine repositories; no edge repository is enabled. All local APKs share one temporary signing key generated in the `apk-builder` stage: only its public key is mounted for installation, and the private key stays in the build stages. Updating MediaInfo requires changing its version and both source checksums together.
+MediaInfo comes from Alpine 3.25 community. Installing `mediainfo` brings in its shared library through the APK dependency. The index checked on 2026-12-08 provides `mediainfo` 26.10-r0 and `libmediainfo` 26.10-r1.
 
 curl and libcurl come from Alpine 3.25, which provides 8.23.0 with c-ares AsynchDNS, OpenSSL, nghttp2 HTTP/2 and Unix-socket support. The local curl backport has been removed. Both package constraints refuse releases older than `CURL_VERSION`; `php85-curl` and the native rTorrent binary continue using Alpine's `so:libcurl.so.4` provider.
 
@@ -152,11 +149,11 @@ FFmpeg is built locally from 9.0.3 for screenshots of local files. The profile r
 
 This profile narrows the FFmpeg command-line features available to custom plugins and operator scripts: external video encoders such as x264/x265/SVT-AV1/rav1e, hardware acceleration, physical capture/playback devices, subtitle/font rendering and network transports are disabled. Filters are limited to the software image/audio paths in the recipe. DASH/IMF and tracker-module audio through libopenmpt are also omitted. The explicitly selected libvpx VP9-alpha backend is unavailable; the application's automatic screenshot decoding remains supported. It is a screenshots build, rather than a general-purpose video transcoding tool.
 
-The `ffmpeg-builder` stage uses `packaging/ffmpeg`. Sources come from the `n${FFMPEG_VERSION}` tag archive in the official FFmpeg GitHub mirror, verified by `FFMPEG_SHA512`. The image installs `ffmpeg` and all seven matching `ffmpeg-lib*` packages from local files and refuses a mixed version set. FileBot images also build and install both chromaprint packages against these FFmpeg libraries: Alpine's prebuilt fpcalc uses the older FFmpeg ABI. libxml2 remains on its existing ABI for Alpine PHP; the FFmpeg update does not require a PHP rebuild.
+The `ffmpeg-builder` stage uses `packaging/ffmpeg`. Sources come from the `n${FFMPEG_VERSION}` tag archive in the official FFmpeg GitHub mirror, verified by `FFMPEG_SHA512`. The image installs `ffmpeg` and all seven matching `ffmpeg-lib*` packages from local files and refuses a mixed version set. FileBot images build both chromaprint packages against the local FFmpeg development package so `fpcalc` uses the same libraries.
 
-UnZip 6.0-r17 keeps all Alpine 6.0-r16 patches and adds the three official Debian fixes from [DSA-6440-1](https://www.debian.org/security/2026/dsa-6440). Alpine 3.25 and edge still ship 6.0-r16 without them (checked 2026-12-08). The recipe runs the upstream checks and ordinary stored, deflated, Unicode, nested-path and ZIP64 extraction checks. Its source and the original Alpine patches are fixed by checksums and immutable source URLs.
+UnZip 6.0-r17 keeps all Alpine 6.0-r16 patches and adds the three official Debian fixes from [DSA-6440-1](https://www.debian.org/security/2026/dsa-6440). The Alpine 3.25 and edge recipes shipped 6.0-r16 without those three patches when checked on 2026-12-08. The recipe runs the upstream checks and ordinary stored, deflated, Unicode, nested-path and ZIP64 extraction checks. Its source and the original Alpine patches are fixed by checksums and immutable source URLs.
 
-The local libxml2 2.13.9-r6 keeps the ABI used by Alpine PHP. It retains the local XML output bounds checks and incorporates Alpine's canonicalization and entity-copy fixes. Alpine 3.25 also ships libxml2 2.13.9-r5 with the CVE-2026-86137 through CVE-2026-86144 patches, so the local package is kept in this release for review rather than because Alpine lacks those fixes. [Alpine libxml2 APKBUILD](https://gitlab.alpinelinux.org/alpine/aports/-/blob/3.25-stable/main/libxml2/APKBUILD)
+The local libxml2 2.13.9-r6 keeps the `libxml2.so.2` ABI used by Alpine PHP. Alpine 3.25 provides 2.13.9-r5 (checked 2026-12-08) with the CVE-2026-86137 through CVE-2026-86144 patches. The local recipe retains additional XML output bounds checks in its CVE-2026-86143 patch and includes upstream b63cd517's CVE-2026-86144 behavior and regression tests. When network access is blocked, XInclude can use its fallback without emitting a generic load error. [Alpine libxml2 APKBUILD](https://gitlab.alpinelinux.org/alpine/aports/-/blob/3.25-stable/main/libxml2/APKBUILD)
 
 SoX uses the libsndfile package from stable Alpine.
 
@@ -305,7 +302,7 @@ The selected fork bundles handlers for RuTracker, Kinozal, NNMClub, Toloka, tfil
 - NNMClub uses the current torrent's typed announce credentials for tracker scrape checks, then a guest topic/download fallback when needed. Replacement requires validated torrent bytes and a usable account credential; challenge and network failures remain visible retryable results.
 - Requests use the fork's configured browser User-Agent. Tracker availability and anti-bot behavior remain dependent on the live service.
 
-These describe the [pinned default checker source](https://github.com/IvanShift/ruTorrent/tree/bf6617913128fe5eb4cdf017aaae60d1601b7437/plugins/rutracker_check); changing `RUTORRENT_REF` selects that revision's plugin behavior.
+These describe the [pinned default checker source](https://github.com/IvanShift/ruTorrent/tree/99932928a2fbb241b2d9ff7363cd3e287b67a44f/plugins/rutracker_check); changing `RUTORRENT_REF` selects that revision's plugin behavior.
 
 #### Build-Time Plugins
 
@@ -740,7 +737,7 @@ Docker health status is diagnostic; Docker Engine does not restart a merely unhe
 ## Image internals
 
 - Docker-owned ownership and service-supervision helpers are compiled independently of the selected ruTorrent native-helper manifest; the image keeps neither a compiler nor their C sources.
-- ruTorrent, third-party plugins, the native tool sources and the FileBot archive are fetched in dedicated cacheable build-platform stages. libtorrent and rTorrent compile in one chained stage; mktorrent, dumptorrent and UnRAR in independent stages, so an rTorrent change does not rebuild them. The local APK backports download verified sources in their builder stages, which share the `apk-builder` toolchain and signing key.
+- ruTorrent, third-party plugins, the native tool sources and the FileBot archive are fetched in dedicated cacheable build-platform stages. libtorrent and rTorrent compile in one chained stage; mktorrent, dumptorrent and UnRAR in independent stages, so an rTorrent change does not rebuild them. The local APK backports download verified sources in their builder stages, which share the `apk-builder` toolchain and signing key. Installation mounts only the public key. The private key stays in the build stages, and the image uses Alpine's stable repositories.
 - The application tree is assembled in its own stage before it reaches the runtime image. Of the fork's tests, only the files listed in `scripts/rutorrent-image-tests.list`, which the image smoke tests run, are packaged.
 - ruTorrent and third-party plugins are fetched by explicit refs; plugin defaults resolve to exact commits.
 - The GeoIP database is selected by release version and guarded by a mandatory SHA256 checksum.

@@ -11,6 +11,7 @@ import tempfile
 import unittest
 
 from dockerfile_parser import instructions, run_scripts, stages as dockerfile_stages
+from shell_scan import commands, simple_command
 from workflow_yaml import load
 
 ROOT = Path(os.environ.get("SUPPLYCHAIN_TEST_ROOT", Path(__file__).resolve().parents[2]))
@@ -71,7 +72,7 @@ class SupplyChainContract(unittest.TestCase):
         dockerfile = (ROOT / "Dockerfile").read_text()
         headers = [stage.header for stage in dockerfile_stages(dockerfile).values()]
         # Verified against Docker Hub on 2026-12-07, including amd64 and arm64.
-        self.assertIn("ARG ALPINE_VERSION=3.25.0\n", dockerfile)
+        self.assertRegex(dockerfile, r"(?m)^ARG ALPINE_VERSION=[0-9]+\.[0-9]+\.[0-9]+$")
         self.assertIn("ARG ALPINE_DIGEST=sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc\n", dockerfile)
         alpine = [header for header in headers if "alpine:" in header]
         self.assertGreaterEqual(len(alpine), 6)
@@ -79,6 +80,27 @@ class SupplyChainContract(unittest.TestCase):
             self.assertIn("alpine:${ALPINE_VERSION}@${ALPINE_DIGEST}", header)
         self.assertEqual(dockerfile.splitlines()[0],
                          "# syntax=docker/dockerfile:1.29@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183")
+
+    def test_alpine_upgrade_requires_the_pinned_base_release(self):
+        stages = dockerfile_stages((ROOT / "Dockerfile").read_text())
+        guard = (
+            '&& { [ "$(cat /etc/alpine-release)" = "${ALPINE_VERSION}" ] '
+            '|| { echo "Pinned base does not report Alpine ${ALPINE_VERSION}" >&2; exit 1; }; }'
+        )
+        checked = set()
+        for stage in stages.values():
+            run_indices = [index for index, instruction in enumerate(stage.instructions)
+                           if instruction.upper().startswith("RUN ")]
+            for index, script in zip(run_indices, run_scripts(stage), strict=True):
+                if not any(Path(command.name or "").name == "apk" and "upgrade" in command.arguments
+                           for command in map(simple_command, commands(script))):
+                    continue
+                with self.subTest(stage=stage.name):
+                    self.assertIn("ARG ALPINE_VERSION", stage.instructions[:index])
+                    self.assertRegex(script, r"\Areadonly \S+=\S+ " + re.escape(guard) + r" && apk upgrade\b")
+                checked.add(stage.name)
+                break
+        self.assertIn("runtime", checked)
 
     def test_filebot_download_has_finite_retry_connection_and_transfer_budgets(self):
         # test_build_metadata runs this RUN with a wrong checksum: the gate itself is tested there.

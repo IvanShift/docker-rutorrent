@@ -16,11 +16,6 @@ ARG DUMP_TORRENT_COMMIT=ddf988d3099637c93dc0247854ca711c0a2a0289
 ARG UNRAR_VERSION=7.2.7
 ARG UNRAR_SHA256=01d903a7dcf413cb2925696d7796e48e38d471f79bfe7ef3ad2aebf6c12dbefd
 
-# MediaInfo is backported as local APKs against the same stable Alpine base.
-ARG MEDIAINFO_VERSION=26.10
-ARG MEDIAINFO_SHA512=6b0f7b2362ff15167139f4f678a14e0d1686c4bf60f86e0d8e5023c78866a909f3800f313e01cff0ec765fbf9276d78e388ed711cc5e1ac50b484a13da19f97b
-ARG LIBMEDIAINFO_SHA512=5b155195d92c098c05ea7e9bd5af884350186367297535a3d533a6657bb7a1f0a307d585a10e92caaca0a0d16815c90525b9bb9de9bfc373d44f89cad7ee8c6a
-
 # Alpine now provides this curl/libcurl release with c-ares and HTTP/2.
 # Keep a minimum version so a stale mirror cannot restore the older release.
 ARG CURL_VERSION=8.23.0
@@ -48,7 +43,7 @@ ARG OPENJDK21_VERSION=21.0.13.1_p2
 ARG LIBTORRENT_BRANCH=v0.16.29
 ARG LIBTORRENT_REPO=https://github.com/IvanShift/libtorrent.git
 ARG LIBTORRENT_REF=
-ARG LIBTORRENT_VERSION=338134b8c2b67034a9acd1dbfbe14c7c246c2211
+ARG LIBTORRENT_VERSION=bd214957a1b8e8baf2bda7ef936a34bfdce3b179
 
 # The IvanShift rTorrent fork adds stop claims, shared native queues, the
 # erasedata re-add fence and time-budgeted start-up hashing. This label selects
@@ -63,7 +58,7 @@ ARG FILEBOT=false
 ARG FILEBOT_VER=5.3.0
 ARG FILEBOT_SHA256=633d798a917607051b4f61be37b5ad923457050708c7e7eea99c09957583b575
 ARG RUTORRENT_REPO=https://github.com/IvanShift/ruTorrent.git
-ARG RUTORRENT_REF=bf6617913128fe5eb4cdf017aaae60d1601b7437
+ARG RUTORRENT_REF=99932928a2fbb241b2d9ff7363cd3e287b67a44f
 # Mutable remote refs require an independent expected commit.
 ARG RUTORRENT_COMMIT_SHA=${RUTORRENT_REF}
 
@@ -237,8 +232,7 @@ RUN mkdir /payload \
 # Compile target binaries; the fetch stages stay on BUILDPLATFORM. mktorrent,
 # dumptorrent and UnRAR build in their own stages, so an rTorrent change does not
 # rebuild them. BuildKit runs these stages concurrently with the libtorrent ->
-# rTorrent chain and MediaInfo, which keep every CPU; each small tool is therefore
-# limited to half the CPUs and at most four jobs.
+# rTorrent chain. Limit each small tool to half the CPUs and at most four jobs.
 FROM alpine:${ALPINE_VERSION}@${ALPINE_DIGEST} AS tools-base
 SHELL ["/bin/sh", "-eo", "pipefail", "-c"]
 ENV DIST_PATH=/dist CC=gcc CXX=g++
@@ -385,27 +379,6 @@ RUN apk add --no-cache abuild build-base \
    && mkdir -p /out/keys \
    && cp /etc/apk/keys/*.pub /out/keys/
 
-# ========================= MediaInfo stable-Alpine APKs ==============================
-FROM apk-builder AS mediainfo-builder
-
-ARG MEDIAINFO_VERSION
-ARG MEDIAINFO_SHA512
-ARG LIBMEDIAINFO_SHA512
-
-COPY packaging/libmediainfo/APKBUILD /src/libmediainfo/APKBUILD
-WORKDIR /src/libmediainfo
-RUN apk update \
-   && abuild -F -r \
-   && apk add --no-cache \
-      /packages/src/*/libmediainfo-${MEDIAINFO_VERSION}-r*.apk \
-      /packages/src/*/libmediainfo-dev-${MEDIAINFO_VERSION}-r*.apk
-
-COPY packaging/mediainfo/APKBUILD /src/mediainfo/APKBUILD
-WORKDIR /src/mediainfo
-RUN abuild -F -r \
-   && cp /packages/src/*/libmediainfo-${MEDIAINFO_VERSION}-r*.apk /out/ \
-   && cp /packages/src/*/mediainfo-${MEDIAINFO_VERSION}-r*.apk /out/
-
 # ============================ UnZip security backport ================================
 # Stable Alpine still lacks Debian's three 2026 UnZip fixes. Keep Alpine's
 # existing patches and ABI, adding only those reviewed fixes to the 6.0 package.
@@ -450,8 +423,8 @@ RUN apk update \
    && mkdir /build-deps \
    && cp /packages/src/*/ffmpeg-dev-${FFMPEG_VERSION}-r0.apk /build-deps/
 
-# Alpine fpcalc links the older FFmpeg ABI. Build it against the exact local
-# development package, and publish executable and library packages together.
+# Build fpcalc against the local FFmpeg development package so FileBot uses
+# the same libraries as the rest of the image.
 FROM apk-builder AS chromaprint-builder
 ARG FILEBOT
 ARG FFMPEG_VERSION
@@ -471,7 +444,6 @@ RUN if [ "${FILEBOT}" = true ]; then \
 
 # All local runtime APKs and their public key, mounted once by the runtime install.
 FROM scratch AS local-apks
-COPY --from=mediainfo-builder /out/ /
 COPY --from=unzip-builder /out/ /
 COPY --from=libxml2-builder /out/ /
 COPY --from=ffmpeg-builder /out/ /
@@ -484,8 +456,8 @@ FROM alpine:${ALPINE_VERSION}@${ALPINE_DIGEST} AS runtime
 SHELL ["/bin/sh", "-eo", "pipefail", "-c"]
 
 # Re-declare args needed in runtime stage
+ARG ALPINE_VERSION
 ARG RTORRENT_BRANCH
-ARG MEDIAINFO_VERSION
 ARG CURL_VERSION
 ARG FFMPEG_VERSION
 ARG CHROMAPRINT_VERSION
@@ -520,6 +492,8 @@ ENV UID=991 \
 # native or application sources reuses these layers.
 RUN --mount=type=bind,from=local-apks,source=/,target=/local-apks \
    readonly php85_min_version=8.5.13-r0 \
+   && { [ "$(cat /etc/alpine-release)" = "${ALPINE_VERSION}" ] \
+        || { echo "Pinned base does not report Alpine ${ALPINE_VERSION}" >&2; exit 1; }; } \
    && apk upgrade --no-cache \
    && apk add --no-cache --keys-dir /local-apks/keys \
    bash \
@@ -567,8 +541,7 @@ RUN --mount=type=bind,from=local-apks,source=/,target=/local-apks \
    /local-apks/ffmpeg-libavutil-${FFMPEG_VERSION}-r*.apk \
    /local-apks/ffmpeg-libswresample-${FFMPEG_VERSION}-r*.apk \
    /local-apks/ffmpeg-libswscale-${FFMPEG_VERSION}-r*.apk \
-   /local-apks/libmediainfo-${MEDIAINFO_VERSION}-r*.apk \
-   /local-apks/mediainfo-${MEDIAINFO_VERSION}-r*.apk \
+   mediainfo \
    sox \
    zlib \
    # Refuse a mixed FFmpeg release or library ABI.
